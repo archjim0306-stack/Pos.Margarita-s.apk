@@ -7230,6 +7230,7 @@ function renderJefeOrdenes(){
 // Editar orden (jefe)
 let _editOrdenId = null;
 function abrirEditarOrdenJefe(id){
+  if(ROL!=='jefe'){ _avisoSinPermiso(); return; }
   if(!tienePermiso('editar_orden')){ _avisoSinPermiso(); return; }
   const o=ordenes.find(x=>x.id===id); if(!o) return;
   _editOrdenId=id;
@@ -7275,6 +7276,8 @@ async function guardarEdicionOrden(){
 }
 let _elimOrdenId = null;
 function eliminarOrdenJefe(id){
+  // Solo el jefe elimina órdenes; cualquier otro perfil solo puede pedir la cancelación
+  if(ROL!=='jefe'){ abrirSolicitudCancelacion(id); return; }
   if(!tienePermiso('eliminar_orden')){ _avisoSinPermiso(); return; }
   const o = ordenes.find(x=>x.id===id);
   _elimOrdenId = id;
@@ -7284,6 +7287,7 @@ function eliminarOrdenJefe(id){
 }
 async function _ejecutarEliminarOrden(){
   if(!_elimOrdenId) return;
+  if(ROL!=='jefe'){ _elimOrdenId=null; closeModal('modal-confirmar-eliminar'); mostrarNotif('⛔ Solo el jefe puede eliminar órdenes. Pide la cancelación.','warn'); return; }
   closeModal('modal-confirmar-eliminar');
   const id = _elimOrdenId;
   const o = ordenes.find(x=>x.id===id);
@@ -9901,6 +9905,12 @@ async function solicitarEliminacion(coleccion, docId, datos, descripcion){
   return false;
 }
 async function _moverAEliminados(coleccion, docId, datos, descripcion, aprobadoPor){
+  // Candado final: solo el jefe (o el superusuario) puede borrar registros
+  if(ROL!=='jefe'){
+    mostrarNotif('⛔ Solo el jefe puede eliminar. Se necesita su autorización.','warn');
+    _registrarAuditoria('Intento de eliminación bloqueado', descripcion||'');
+    return;
+  }
   if(window._dbReady){
     const {collection,addDoc,doc,deleteDoc,serverTimestamp}=window._fb;
     const datosLimpios = JSON.parse(JSON.stringify(datos, (k,val)=> (val && val.toDate) ? val.toDate().toISOString() : val));

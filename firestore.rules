@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Operación diaria
+    match /productos/{id}               { allow read, write: if true; }
+    match /ordenes/{id}                 { allow read, write: if true; }
+    match /historial/{id}               { allow read, write: if true; }
+    match /caja_movimientos/{id}        { allow read, write: if true; }
+    match /contadores/{id}              { allow read, write: if true; }
+    match /solicitudes_eliminacion/{id} { allow read, write: if true; }
+    match /eliminados/{id}              { allow read, write: if true; }
+
+    // Usuarios, accesos y control
+    match /usuarios/{id}                { allow read, write: if true; }
+    match /dispositivos/{id}            { allow read, write: if true; }
+    match /accesos/{id}                 { allow read, write: if true; }
+    match /auditoria/{id}               { allow read, write: if true; }
+
+    // Configuración (jefe, super, permisos, ticket, caja, categorías, alertas, etc.)
+    match /config/{id}                  { allow read, write: if true; }
+
+    // Avisos superusuario → jefe y buzón jefe → superusuario
+    match /avisos/{id}                  { allow read, write: if true; }
+    match /buzon/{id}                   { allow read, write: if true; }
+
+    // Alertas de fin de día para el jefe (órdenes, eliminaciones y cortes pendientes)
+    match /alertas/{id}                 { allow read, write: if true; }
+
+    // Datos de fidelidad anteriores (los usa la PWA mi-tarjeta-cliente)
+    match /tarjetas_fidelidad/{id}      { allow read, write: if true; }
+  }
+}
